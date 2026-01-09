@@ -1,42 +1,57 @@
 import { useState } from "react";
 import { useParams, Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Minus, Plus, Phone, MessageCircle, Share2, Heart, Truck, Shield, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/data";
+import { fetchProductById, fetchProducts } from "@/lib/data";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import woodTexture from "@assets/generated_images/teak_wood_grain_texture.png";
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const product = products.find((p) => p.id === id);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
-  if (!product) {
+  const { data: product, isLoading } = useQuery({
+    queryKey: ["product", id],
+    queryFn: () => fetchProductById(id!),
+    enabled: !!id,
+  });
+
+  const { data: allProducts = [] } = useQuery({
+    queryKey: ["products"],
+    queryFn: () => fetchProducts(),
+  });
+
+  if (isLoading || !product) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
         <div className="pt-32 pb-16 text-center">
           <h1 className="font-display text-3xl font-bold text-foreground">
-            Product Not Found
+            {isLoading ? "Loading..." : "Product Not Found"}
           </h1>
-          <p className="text-muted-foreground mt-2">
-            The product you're looking for doesn't exist.
-          </p>
-          <Link href="/products">
-            <Button className="mt-6">Back to Collection</Button>
-          </Link>
+          {!isLoading && (
+            <>
+              <p className="text-muted-foreground mt-2">
+                The product you're looking for doesn't exist.
+              </p>
+              <Link href="/products">
+                <Button className="mt-6">Back to Collection</Button>
+              </Link>
+            </>
+          )}
         </div>
         <Footer />
       </div>
     );
   }
 
-  const relatedProducts = products
+  const relatedProducts = allProducts
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 3);
 

@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useSearch } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Search, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { products, categories } from "@/lib/data";
+import { fetchProducts, fetchCategories } from "@/lib/data";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
 const priceRanges = [
@@ -35,8 +36,18 @@ export default function Products() {
   const [selectedPriceRanges, setSelectedPriceRanges] = useState<string[]>([]);
   const [selectedWoodTypes, setSelectedWoodTypes] = useState<string[]>([]);
 
+  const { data: allProducts = [] } = useQuery({
+    queryKey: ["products"],
+    queryFn: () => fetchProducts(),
+  });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let result = [...allProducts];
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
@@ -81,7 +92,7 @@ export default function Products() {
     }
 
     return result;
-  }, [searchQuery, sortBy, selectedCategories, selectedPriceRanges, selectedWoodTypes]);
+  }, [allProducts, searchQuery, sortBy, selectedCategories, selectedPriceRanges, selectedWoodTypes]);
 
   const toggleCategory = (categoryId: string) => {
     setSelectedCategories((prev) =>

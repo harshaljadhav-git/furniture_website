@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Phone, Mail, MapPin, Clock, Send, Upload, MessageCircle } from "lucide-react";
@@ -12,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { products, categories } from "@/lib/data";
+import { fetchProducts, fetchCategories } from "@/lib/data";
+import { submitInquiry } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
@@ -30,7 +32,34 @@ type InquiryFormData = z.infer<typeof inquirySchema>;
 
 export default function Contact() {
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { data: products = [] } = useQuery({
+    queryKey: ["products"],
+    queryFn: () => fetchProducts(),
+  });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
+  const mutation = useMutation({
+    mutationFn: submitInquiry,
+    onSuccess: () => {
+      toast({
+        title: "Inquiry Sent Successfully!",
+        description: "Our team will contact you within 24 hours.",
+      });
+      form.reset();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to Send Inquiry",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   const form = useForm<InquiryFormData>({
     resolver: zodResolver(inquirySchema),
@@ -46,16 +75,15 @@ export default function Contact() {
   });
 
   const onSubmit = async (data: InquiryFormData) => {
-    setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    toast({
-      title: "Inquiry Sent Successfully!",
-      description: "Our team will contact you within 24 hours.",
+    mutation.mutate({
+      customerName: data.name,
+      email: data.email,
+      phone: data.phone,
+      address: data.address,
+      productId: data.productId,
+      customRequirements: data.requirements,
+      contactMethod: data.contactMethod,
     });
-    
-    form.reset();
-    setIsSubmitting(false);
   };
 
   return (
@@ -282,10 +310,10 @@ export default function Contact() {
                       type="submit"
                       size="lg"
                       className="w-full gap-2 h-14"
-                      disabled={isSubmitting}
+                      disabled={mutation.isPending}
                       data-testid="button-submit-inquiry"
                     >
-                      {isSubmitting ? (
+                      {mutation.isPending ? (
                         "Sending..."
                       ) : (
                         <>

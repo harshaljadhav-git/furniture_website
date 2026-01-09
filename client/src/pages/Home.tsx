@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Shield, Truck, Award, Leaf, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
@@ -6,7 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { TestimonialCard } from "@/components/TestimonialCard";
-import { products, categories, testimonials } from "@/lib/data";
+import { fetchProducts, fetchCategories, fetchTestimonials } from "@/lib/data";
 import heroImage from "@assets/generated_images/luxury_teak_furniture_showroom.png";
 import craftsmanImage from "@assets/generated_images/craftsman_carving_teak_wood.png";
 import woodTexture from "@assets/generated_images/teak_wood_grain_texture.png";
@@ -35,7 +36,20 @@ const features = [
 ];
 
 export default function Home() {
-  const featuredProducts = products.filter((p) => p.featured);
+  const { data: products = [] } = useQuery({
+    queryKey: ["products", { featured: true }],
+    queryFn: () => fetchProducts({ featured: true }),
+  });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
+  const { data: testimonials = [] } = useQuery({
+    queryKey: ["testimonials"],
+    queryFn: fetchTestimonials,
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -133,7 +147,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProducts.slice(0, 6).map((product, index) => (
+            {products.slice(0, 6).map((product, index) => (
               <div
                 key={product.id}
                 className="animate-slide-up"
