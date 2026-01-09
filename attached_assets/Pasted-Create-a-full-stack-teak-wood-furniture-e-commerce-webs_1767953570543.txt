@@ -1,0 +1,138 @@
+Create a full-stack teak wood furniture e-commerce website with the following specifications:
+Frontend Requirements:
+
+Homepage:
+
+Hero section with slideshow of premium teak furniture
+Featured products section
+About the business section (teak wood specialty, custom furniture making)
+Categories grid (Sofas, Beds, Tables, Chairs, etc.)
+Customer testimonials section
+Contact information and inquiry CTA
+
+
+Product Catalog Page:
+
+Grid/list view toggle for products
+Filter by: category, price range, wood type, size
+Search functionality
+Sort by: price, newest, popularity
+Product cards showing: image, name, starting price, category
+
+
+Individual Product Page:
+
+Image gallery with zoom functionality
+Product details: name, description, dimensions, material, price
+Customization options (if applicable)
+"Send Inquiry" button
+Related products section
+
+
+Inquiry/Contact Form:
+
+Customer details: name, email, phone, address
+Product selection dropdown
+Custom requirements textarea
+Preferred contact method
+File upload for reference images (optional)
+Form validation
+
+
+Additional Pages:
+
+About Us (business history, craftsmanship)
+Contact Us (form, location map, business hours)
+Custom Furniture Process explanation
+Gallery of completed projects
+
+
+
+Backend/Admin Dashboard Requirements:
+
+Admin Authentication:
+
+Secure login system
+Password reset functionality
+Session management
+
+
+Product Management:
+
+Add/Edit/Delete products
+Fields: name, description, category, price (or price range), dimensions, wood type, stock status
+Multiple image upload (up to 5-6 images per product)
+Image reordering and deletion
+Draft/Published status
+
+
+Category Management:
+
+Create/Edit/Delete furniture categories
+Category image and description
+Display order management
+
+
+Inquiry Management Dashboard:
+
+View all customer inquiries in table format
+Filter by: date, status (new/contacted/converted/closed), category
+Mark inquiry status
+Add internal notes to inquiries
+Export inquiries to CSV
+Email/phone click-to-contact functionality
+
+
+Content Management:
+
+Edit homepage content
+Manage testimonials
+Update business information
+
+
+
+Technical Stack Recommendations:
+
+Frontend: React.js with responsive design (mobile-first)
+Backend: Node.js with Express.js
+Database: PostgreSQL or MongoDB
+Authentication: JWT-based auth
+File Storage: Local storage or cloud integration (Cloudinary/AWS S3)
+Styling: Tailwind CSS or Material-UI
+Form Handling: React Hook Form with validation
+
+Key Features:
+
+Fully responsive design (mobile, tablet, desktop)
+SEO-friendly structure with meta tags
+Fast loading with image optimization
+WhatsApp integration for quick inquiry
+Email notifications for new inquiries
+Admin email alerts for new orders
+Basic analytics (inquiry conversion tracking)
+Breadcrumb navigation
+Loading states and error handling
+Data validation and sanitization
+
+Database Schema:
+
+Users Table: id, email, password_hash, role, created_at
+Categories Table: id, name, description, image_url, display_order, created_at
+Products Table: id, name, description, category_id, price_min, price_max, dimensions, wood_type, status, created_at
+Product_Images Table: id, product_id, image_url, display_order
+Inquiries Table: id, customer_name, email, phone, address, product_id, custom_requirements, reference_images, status, notes, created_at
+
+Deployment:
+
+Configure for Replit deployment
+Environment variables for sensitive data
+Database connection setup
+Production-ready error handling
+
+Initial Setup:
+
+Create default admin account
+Seed with 2-3 sample categories
+Include setup instructions in README
+
+Please create a complete, production-ready application with clean code, proper error handling, and comprehensive comments. Include a README with setup instructions and API documentation.
